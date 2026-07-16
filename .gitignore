@@ -14,3 +14,5 @@
 
 !/templates/
 !/templates/**
+
+!COMMIT_CONVENTION.md

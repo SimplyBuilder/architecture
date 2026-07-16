@@ -1,7 +1,8 @@
 commit {
-    :recycle: refactor
     :sparkles: feat
     :hammer: fix
+    :adhesive_bandage: fix
+    :recycle: refactor
     :wrench: chore
     :books: docs
     :art: style
@@ -9,6 +10,7 @@ commit {
     :construction_worker: ci
     :building_construction: build
     :white_check_mark: test
+    :pushpin: revert
 }
 
 tag {

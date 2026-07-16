@@ -1,3 +1,16 @@
 *
 
 !/.gitignore
+!/.gitprefix
+
+!/adrs/
+!/adrs/**
+
+!/principles/
+!/principles/**
+
+!/rfcs/
+!/rfcs/**
+
+!/templates/
+!/templates/**

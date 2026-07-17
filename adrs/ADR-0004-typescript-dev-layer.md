@@ -50,6 +50,32 @@ lib/*.d.ts                     (tipos para consumidores TS)
 
 O Rollup nunca consome `.ts` diretamente. Ele sempre opera sobre o JavaScript verificado em `audit/`. O TypeScript nunca aparece no runtime.
 
+Para builds CDN, o Rollup utiliza `@rollup/plugin-node-resolve` para resolver e inlineizar dependências internas (`@simplybuilder/core-dom`, `@simplybuilder/core-event`) em um único bundle autocontido — sem imports externos no artefato final.
+
+### Geração de Declaration Files
+
+O `tsconfig-types.json` gera arquivos `.d.ts` com as seguintes características:
+
+| Aspecto | Detalhe |
+|---------|---------|
+| **Config** | `declaration: true`, `emitDeclarationOnly: true`, `outDir` + `declarationDir` |
+| **Formato** | ESM padrão — cada `.ts` gera um `.d.ts` correspondente (sem `declare module` ou `outFile`) |
+| **Imports** | Usam **package names** entre pacotes do monorepo (`@simplybuilder/core-dom`), não caminhos relativos |
+| **Barrel files** | Arquivos como `core-dom.ts`, `core-event.ts`, `sb-core.ts` re-exportam com `export` (valores + tipos), não `export type` |
+| **Resolução** | O `package.json` de cada pacote lista os pacotes importados como `dependencies` (não `devDependencies`), garantindo resolução de tipos para consumidores npm |
+
+### Entrega em Dois Modos
+
+O ecossistema entrega o mesmo código-fonte de duas formas, dependendo do canal:
+
+| Canal | Conteúdo | Requisitos |
+|-------|----------|------------|
+| **npm** | JS bundle + `lib/*.d.ts` | Consumidor usa package manager que resolve `dependencies` |
+| **CDN** | `<script>` tag com bundle único autocontido | **Apenas JavaScript puro** — sem `.d.ts`, sem imports externos |
+
+A ADR-0001 (JavaScript puro) permanece inalterada: o código entregue ao runtime é sempre JS.
+O `.d.ts` é exclusivo para consumidores via npm, nunca servido via CDN.
+
 ### JS-Proximal TypeScript
 
 Para manter a proximidade semântica com JavaScript, o uso de TypeScript no ecossistema SimplyBuilder segue regras rigorosas:
@@ -120,7 +146,7 @@ O nome "audit" reflete sua função: é onde o TypeScript deposita o JavaScript 
 
 ## Implementação
 
-A implementação de referência está em `sb-core-2/packages/core/tsconfig-audit.json` e `sb-core-2/packages/core/tsconfig-types.json`. A integração com Rollup está em `sb-core-2/rollup.config.js`. O padrão deve ser replicado em novos módulos que optarem por TS.
+A implementação de referência está em `sb-core-v2/packages/core/tsconfig-audit.json` e `sb-core-v2/packages/core/tsconfig-types.json`. A integração com Rollup (+ `@rollup/plugin-node-resolve` para builds CDN) está em `sb-core-v2/rollup.config.js`. O padrão deve ser replicado em novos módulos que optarem por TS.
 
 ## Revisão
 
@@ -135,5 +161,6 @@ Esta decisão deve ser reavaliada se:
 |------------|------------------------|
 | 2024-03-21 | ADR criada             |
 | 2026-07-16 | Registro retrospectivo |
+| 2026-07-17 | Adicionado: geração de declarations (outDir/package-name/barrel), entrega CDN vs npm, node-resolve no pipeline |
 
 ---
